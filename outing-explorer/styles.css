@@ -1,0 +1,49 @@
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#eaf6ff;color:#22304a;font:17px/1.35 "Trebuchet MS",system-ui,sans-serif}
+main{max-width:640px;margin:0 auto;padding:12px 12px 90px}main>.hero{object-position:center 35%}
+button{font:inherit;color:inherit;cursor:pointer;border:3px solid #cfdbea;background:#fff;border-radius:16px;padding:8px;min-height:48px}
+button.on{border-color:#1f9d55;background:#e3f9e9}
+button.no{border-color:#e8912d;background:#fff2e0}
+h1{margin:6px 0;font-size:28px;text-align:center}h2{font-size:19px;margin:0;flex:1}
+.hero{width:100%;border-radius:18px;display:block;max-height:170px;object-fit:cover}
+.card{background:#fff;border-radius:20px;padding:12px;margin:12px 0;box-shadow:0 3px 10px #0001}
+.head{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.grid{display:grid;gap:8px;grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}
+.tile{display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:4px;position:relative;font-size:15px;min-width:0}
+.tile img{width:100%;height:96px;object-fit:contain;border-radius:10px}
+.tile .e{font-size:46px}
+.tile.on::after{content:"✔";position:absolute;top:4px;right:4px;background:#1f9d55;color:#fff;border-radius:50%;width:28px;height:28px;line-height:28px}
+.badge{position:absolute;top:4px;left:4px;background:#2456c7;color:#fff;border-radius:50%;width:32px;height:32px;line-height:32px;font-weight:bold}
+.places button{padding:6px;font-weight:bold}.places img{height:90px;object-fit:cover}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>button{flex:1}
+input[type=text]{width:100%;font:inherit;padding:10px;border:3px solid #cfdbea;border-radius:12px}
+canvas{width:100%;display:block;touch-action:none;border:3px dashed #9bb4d6;border-radius:14px;background:#fff}
+.back{position:fixed;left:12px;bottom:12px;background:#2456c7;color:#fff;border:0;font-weight:bold;padding:10px 18px;z-index:5}
+#cheer{position:fixed;inset:35% 0 auto;text-align:center;font-size:60px;pointer-events:none;opacity:0;transition:opacity .3s;z-index:9}
+.stage{position:relative;overflow:hidden;min-height:240px;border:3px dashed #9bb4d6;border-radius:14px}
+.stage img{width:100%;display:block}
+.st{position:absolute;font-size:44px;touch-action:none;cursor:grab}
+progress{width:100%;height:14px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.sheet{position:relative;margin:0 -12px}.sheet>img{width:100%;display:block}
+.sheet>.hs,.sheet>.mk{position:absolute;margin:0;padding:0;min-height:0;min-width:0}
+.sheet>.hs{background:none;border:0;border-radius:10px;overflow:hidden}
+.sheet>.hs.ring{border:3px solid #e0218a;border-radius:50%;background:#e0218a14}
+.sheet>.mk{display:grid;place-items:center;pointer-events:none;color:#fff;background:#1f9d55;border-radius:6px;font-size:clamp(10px,2.6vw,22px)}
+.sheet>.mk[hidden]{display:none}
+.sheet .hs>img{width:100%;height:100%;object-fit:contain;display:block}
+.sheet .photo{cursor:pointer}.sheet .photo>img{object-fit:cover}
+.sheet .photo input{position:absolute;inset:0;width:100%;height:100%;opacity:0}
+.sheet .name{font-weight:bold;font-size:clamp(11px,3vw,22px);white-space:nowrap}
+.over{position:fixed;inset:0;background:#0009;display:grid;place-items:center;padding:12px;z-index:8;overflow:auto}
+.over>.card{width:100%;max-width:560px}
+#app.wizard>h1,#app.wizard>.sub{display:none}
+html{-webkit-text-size-adjust:100%}
+body{min-height:100vh;min-height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.back{left:calc(12px + env(safe-area-inset-left));bottom:calc(12px + env(safe-area-inset-bottom))}
+button{touch-action:manipulation;user-select:none;-webkit-user-select:none}
+input[type=text]{font-size:17px;background:#fff;color:inherit}
+.add{display:flex;gap:8px;margin:8px 0}.add input{flex:1;min-width:0}
+.who{text-align:center;margin:0 0 8px;font-weight:bold}
+@media (min-width:700px){main{max-width:860px}.grid{grid-template-columns:repeat(4,1fr)}.grid.g3{grid-template-columns:repeat(3,1fr)}.places{grid-template-columns:repeat(3,1fr)}.tile img{height:130px}canvas{max-width:640px;margin:auto}.stage{max-width:640px;margin:auto}}
