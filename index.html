@@ -46,6 +46,7 @@ progress{width:100%;height:14px}
 .sheet>.mk{display:grid;place-items:center;pointer-events:none;color:#fff;background:#1f9d55;border-radius:6px;font-size:clamp(10px,2.6vw,22px)}
 .sheet>.mk[hidden]{display:none}
 .sheet .hs>img{width:100%;height:100%;object-fit:contain;display:block}
+.sheet .art,.sheet .art+img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;border:0;background:none;border-radius:0}
 .sheet .photo{cursor:pointer}.sheet .photo>img{object-fit:cover}
 .sheet .photo input{position:absolute;inset:0;width:100%;height:100%;opacity:0}
 .sheet .name{font-weight:bold;font-size:clamp(11px,3vw,22px);white-space:nowrap}
@@ -140,6 +141,31 @@ im.onload=()=>{const k=Math.min(1,900/Math.max(im.width,im.height)),c=h('canvas'
 im.onerror=()=>msg.textContent='This picture could not be opened. Try another one.';im.src=url}});
 const bar=h('div',{class:'row'},...stickers.map(k=>h('button',{onclick:()=>{const item=[k,20+Math.random()*55,20+Math.random()*100];(S[sk]||(S[sk]=[])).push(item);place(item);save()}},k)));
 return h('div',{},h('p',{},f),msg,bar,s)}
+/* the wand is built from the chosen shape, decoration and spell power */
+function wandArt(x){const sh=S.shape,de=S.deco,po=S.power;if(!sh&&!de&&!po)return;
+const X0=50,X1=390,at=t=>{const px=X0+(X1-X0)*t,base=128-72*t;return[px,base+(sh==='Curved'?Math.sin(t*Math.PI*3)*17:0)]},[tx,ty]=at(1);
+const path=f=>{x.beginPath();f();};const dot=(a,b,rad,c)=>{x.fillStyle=c;path(()=>x.arc(a,b,rad,0,7));x.fill()};
+const shape=(pts,c,line)=>{path(()=>{pts.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.closePath()});x.fillStyle=c;x.fill();x.strokeStyle=line;x.lineWidth=3;x.stroke()};
+const leafAt=(a,b,ang)=>{x.save();x.translate(a,b);x.rotate(ang);x.fillStyle='#43a047';path(()=>{x.moveTo(0,0);x.quadraticCurveTo(12,-13,28,0);x.quadraticCurveTo(12,13,0,0)});x.fill();x.restore()};
+x.save();x.lineCap='round';x.lineJoin='round';
+/* spell power */
+if(po==='Light'){const g=x.createRadialGradient(tx,ty,4,tx,ty,80);g.addColorStop(0,'#ffe35cee');g.addColorStop(1,'#ffe35c00');dot(tx,ty,80,g);x.strokeStyle='#f5b301';x.lineWidth=6;for(let i=0;i<8;i++){const a=i*Math.PI/4;path(()=>{x.moveTo(tx+38*Math.cos(a),ty+38*Math.sin(a));x.lineTo(tx+55*Math.cos(a),ty+55*Math.sin(a))});x.stroke()}}
+if(po==='Protect'){dot(tx,ty,52,'#4aa3ff33');x.strokeStyle='#2f7fe0';x.lineWidth=5;[52,66].forEach((rad,i)=>{x.setLineDash(i?[10,12]:[]);path(()=>x.arc(tx,ty,rad,0,7));x.stroke()});x.setLineDash([])}
+if(po==='Find'){x.strokeStyle='#8a3fc4';x.lineWidth=5;[40,56,72].forEach(rad=>{path(()=>x.arc(tx,ty,rad,-.9,.9));x.stroke()})}
+/* wand */
+if(sh){const line=(c,w)=>{x.strokeStyle=c;x.lineWidth=w;path(()=>{for(let i=0;i<=60;i++){const[a,b]=at(i/60);i?x.lineTo(a,b):x.moveTo(a,b)}});x.stroke()};
+line('#5d3a1a',sh==='Twisted'?12:18);line('#a9713d',sh==='Twisted'?6:10);
+if(sh==='Twisted')for(let i=1;i<17;i++){const[a,b]=at(i/17);dot(a,b,11,'#5d3a1a');dot(a,b-2,7,'#b9824b')}
+x.strokeStyle='#3b2410';x.lineWidth=26;path(()=>{x.moveTo(...at(0));x.lineTo(...at(.14))});x.stroke()}
+/* decoration */
+if(de==='Vines'){x.strokeStyle='#2e7d32';x.lineWidth=5;path(()=>{for(let i=0;i<=60;i++){const t=.15+i/60*.8,[a,b]=at(t),y=b+Math.sin(i/60*Math.PI*9)*15;i?x.lineTo(a,y):x.moveTo(a,y)}});x.stroke();
+for(let i=0;i<7;i++){const[a,b]=at(.2+i*.11);leafAt(a,b+(i%2?14:-14),i%2?.8:-1.2)}leafAt(tx,ty,-1);leafAt(tx,ty,0)}
+if(de==='Star')shape([...Array(10)].map((_,i)=>{const rad=i%2?13:30,a=i*Math.PI/5-Math.PI/2;return[tx+rad*Math.cos(a),ty+rad*Math.sin(a)]}),'#ffd23f','#c98a00');
+if(de==='Moon'){x.fillStyle='#ffd23f';path(()=>{x.arc(tx,ty,28,.6,Math.PI*2-.9);x.bezierCurveTo(tx-22,ty-14,tx-16,ty+22,tx+23,ty+16)});x.fill();x.strokeStyle='#c98a00';x.lineWidth=3;x.stroke()}
+if(de==='Gem'){shape([[tx,ty-30],[tx+23,ty-13],[tx+23,ty+13],[tx,ty+30],[tx-23,ty+13],[tx-23,ty-13]],'#b25be0','#6a1b9a');shape([[tx,ty-15],[tx+11,ty],[tx,ty+15],[tx-11,ty]],'#e2b6f7','#b25be0')}
+/* Grow sprouts */
+if(po==='Grow')[[42,-28],[62,6],[30,36],[-6,-48]].forEach(([a,b])=>{x.strokeStyle='#2e7d32';x.lineWidth=4;path(()=>{x.moveTo(tx+a,ty+b+16);x.lineTo(tx+a,ty+b)});x.stroke();leafAt(tx+a,ty+b,-2.4);leafAt(tx+a,ty+b,-.7)});
+x.restore()}
 /* Harry Potter page: the original sheet with tap areas on top (positions in sheet pixels) */
 function hpSheet(){const W=1163,H=1632,sheet=h('div',{class:'sheet'},h('img',{src:I.hp,alt:'Harry Potter Festive Park activity sheet'}));
 const box=(e,x,y,w,ht)=>{e.style.cssText=`left:${(x-8)/W*100}%;top:${y/H*100}%;width:${w/W*100}%;height:${ht/H*100}%`;sheet.append(e);return e};
@@ -149,7 +175,7 @@ const spot=(label,r,c,isOn,tap)=>{const b=h('button',{class:'hs','aria-label':la
 let m;if(c){m=h('span',{class:'mk'},'✔');box(m,c[0]-24,c[1]-24,48,48)}
 const paint=()=>{const on=!!isOn();b.setAttribute('aria-pressed',on);if(c)m.hidden=!on;else b.classList.toggle('ring',on)};paint();return paint};
 const multi=(key,id,label,r,c)=>{const set=S[key]||(S[key]={});spot(label,r,c,()=>set[id],()=>set[id]=!set[id])};
-const paints={};const one=(key,val,r,c)=>{(paints[key]||(paints[key]=[])).push(spot(val,r,c,()=>S[key]===val,()=>{S[key]=val;setTimeout(()=>paints[key].forEach(p=>p()))}))};
+const art=h('canvas',{width:520,height:170,class:'art'}),drawArt=()=>{const x=art.getContext('2d');x.clearRect(0,0,520,170);wandArt(x)};const paints={};const one=(key,val,r,c)=>{(paints[key]||(paints[key]=[])).push(spot(val,r,c,()=>S[key]===val,()=>{S[key]=val;setTimeout(()=>{paints[key].forEach(p=>p());drawArt()})}))};
 [['g','Gryffindor',62],['s','Slytherin',250],['h','Hufflepuff',432],['r','Ravenclaw',614]].forEach(([id,l,x])=>multi('spot',id,l,[x,336,176,202]));
 ['Gryffindor','Slytherin','Hufflepuff','Ravenclaw'].forEach((l,i)=>one('house',l,[826,335+i*50,290,47],[850,358+i*50]));
 [['l','Fairy Lights',56,101],['n','Lantern',328,383],['b','Magic Books',599,640],['r','Broomstick',871,913]].forEach(([id,l,x,cx])=>multi('w2',id,l,[x,677,257,165],[cx,808]));
@@ -160,7 +186,7 @@ const paints={};const one=(key,val,r,c)=>{(paints[key]||(paints[key]=[])).push(s
 [['Circle the house colours or crests you spot! Which one did you see most?',170,248,570],['Explore the festive park! Find and tick these magical items.',160,575,660],['Draw your own magical wand and create a spell name!',155,886,755],['Find these things and take a group photo!',165,1288,575]]
 .forEach(([t,x,y,w])=>box(h('button',{class:'hs','aria-label':'Read aloud',onclick:()=>say(t)}),x,y,w,78));
 const open=(...k)=>{const o=h('div',{class:'over'},h('div',{class:'card'},...k,h('button',{onclick:()=>go('wizard',true)},'✔ Done')));app.append(o)};
-const wb=h('button',{class:'hs','aria-label':'My Wand Design',onclick:()=>open(h('h2',{},'My Wand Design'),pad('wand',520,260))},S.wand?h('img',{src:S.wand,alt:'My wand'}):null);box(wb,628,1020,500,162);
+const wb=h('button',{class:'hs','aria-label':'My Wand Design',onclick:()=>open(h('h2',{},'My Wand Design'),pad('wand',520,170,wandArt))},art,S.wand?h('img',{src:S.wand,alt:'My drawing'}):null);box(wb,628,1020,500,162);drawArt();
 const nb=h('button',{class:'hs name','aria-label':'My Spell Name',onclick:()=>{const t=text('spell','My Spell Name');open(h('h2',{},'My Spell Name'),t);t.focus()}},S.spell||'');box(nb,826,1195,300,45);
 const msg=h('p',{'aria-live':'polite'});
 const file=h('input',{type:'file',accept:'image/*','aria-label':'Our Magical Group Photo',onchange:e=>{const f=e.target.files[0];if(!f)return;const url=URL.createObjectURL(f),im=new Image;
