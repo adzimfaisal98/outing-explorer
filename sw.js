@@ -1,6 +1,6 @@
-const PREFIX='outing-explorer-',CACHE=PREFIX+'211a6cdc';
-const FILES=["./", "index.html", "styles.css", "app.js", "manifest.webmanifest", "apple-touch-icon.png", "bake.jpg", "boat.jpg", "boil.jpg", "botani.jpg", "car.jpg", "cashier.jpg", "che.jpg", "chef.jpg", "cityview.jpg", "cloth.jpg", "coin.jpg", "deck.jpg", "fountain.jpg", "gravy.jpg", "greet.jpg", "group.jpg", "helper.jpg", "icon-192.png", "icon-512.png", "jewel.jpg", "keris.jpg", "klcc.jpg", "mac.jpg", "mash.jpg", "maskable-512.png", "muz.jpg", "oldphoto.jpg", "oni.jpg", "pea.jpg", "perm.jpg", "pie.jpg", "pot.jpg", "roof.jpg", "saus.jpg", "server.jpg", "soft.jpg", "touch.jpg", "tower118.jpg", "towers.jpg", "turn.jpg", "window.jpg"];
-self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith(PREFIX)&&n!==CACHE).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
-self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;
-e.respondWith(caches.open(CACHE).then(c=>c.match(e.request,{ignoreSearch:true})).then(r=>r||fetch(e.request)))});
+const C='outing-explorer-one-v2';
+self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(['./','./index.html'])).then(()=>self.skipWaiting())));
+self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
+/* newest copy when online, saved copy when offline */
+self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;
+e.respondWith(fetch(e.request).then(r=>{if(r.ok){const k=r.clone();caches.open(C).then(c=>c.put(e.request,k))}return r}).catch(()=>caches.open(C).then(c=>c.match(e.request,{ignoreSearch:true}))))});
